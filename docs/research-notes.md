@@ -2608,3 +2608,5 @@ Clang 18.1.3，artifacts/locale/diagonal 下 full 为 DG1 全参数加 --grid-di
 沿用前述 C 1.70 主镜像及构建参数。Clang 18.1.3，artifacts/locale/aa/full SHA-256 2fedf8f420706d083860b0a5cc3ab5e2655f89ca8033174bad6ac91073555ebc，ui 为 4c76fa96466eb9bed159156a33619fc1f18dabcd00ee72414c0ffd820c3b8ac8。控制版与 DG1 一致。tests/test_grid_diagonal.c 两种组合验证透明度、裁切、图标隔离、保留原有像素与重绘内容、连续切换 20 次。其余 8 组语言裁剪检查通过。
 
 qemu-expeed 测试全功能参数追加 --grid-qemu-test，配置在内存，虚拟 15 s 加载，16/20 s 直接调用 z62_grid_menu_four_x 和 z62_grid_menu_off。0xc181d3ac 和 0xc181d3b0 分别指向 0xd045f200 与 0xd0b09600。15.5、18、22 s 采样后者 1382400 字节到 artifacts/locale/aa 的 pre.bin、on.bin、off.bin。原始 2396 个非零边框像素均保留，新增 2864 个像素，关闭后与原始数据完全相同。验证仅限模拟器辅助层与离线测试，真机合成、显示切换和残留待测，未处理录像闪烁与死机。
+
+**真机反馈（cd71cb9）**　用户确认 4×4 + X 抗锯齿与图标残留修正版通过真机测试。未注明使用全功能版还是独立取景版，也未逐项说明测试场景。RAW-001 丢帧、RAW-002 录像闪屏和 RAW-003 录像死机仍待排查。

@@ -12,7 +12,7 @@
 
 抗锯齿测试版将斜线写入独立辅助线层的透明像素，按覆盖率分配透明度。退出时仅清除仍与绘制值一致的自有像素。图层不可用时不画斜线。
 
-对角线仅适用于 720×480 后屏实时取景。照片与 Open Gate 使用全屏，普通视频使用居中的 720×404 区域。EVF 保留普通 4×4。新增样式尚未真机验证，原有样式的实测结果不涵盖这两条斜线。DG1 的录像闪屏和死机仍待排查，请先在照片模式验证。
+对角线仅适用于 720×480 后屏实时取景。照片与 Open Gate 使用全屏，普通视频使用居中的 720×404 区域。EVF 保留普通 4×4。用户反馈抗锯齿与图标残留修正版已通过真机测试，具体构建和各模式覆盖范围未确认。DG1 的录像闪屏和死机仍待排查，请先在照片模式验证。
 
 ## 菜单与使用步骤
 
@@ -73,7 +73,7 @@
 
 [中文](#取景网格) | **English** | [Back to home](../README.en.md)
 
-**Experimental 4x4 + X.** Build with `--grid --waveform --grid-diagonal`. Select `4x4 + X` beside `4x4` and press OK. Style 5 retains the native grid and draws corner-to-corner diagonals on the rear LCD, independently of the framing guide. Photos and Open Gate use 720×480. Standard video uses the centered 720×404 region. The experimental antialiased lines use transparent pixels on a separate guide plane. If the plane is unavailable the lines are skipped. The EVF keeps the plain grid. Camera verification is pending. Test in photo mode first as DG1 recording flicker and freezes remain unresolved.
+**Experimental 4x4 + X.** Build with `--grid --waveform --grid-diagonal`. Select `4x4 + X` beside `4x4` and press OK. Style 5 retains the native grid and draws corner-to-corner diagonals on the rear LCD, independently of the framing guide. Photos and Open Gate use 720×480. Standard video uses the centered 720×404 region. The experimental antialiased lines use transparent pixels on a separate guide plane. If the plane is unavailable the lines are skipped. The EVF keeps the plain grid. The user reported a successful camera test of the antialiasing and icon cleanup fix. The specific build and modes tested were not identified. Test in photo mode first as DG1 recording flicker and freezes remain unresolved.
 
 # Framing grid
 
