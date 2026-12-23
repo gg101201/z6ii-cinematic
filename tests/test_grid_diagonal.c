@@ -19,6 +19,7 @@ static unsigned z62_user_config_set(unsigned key,unsigned value)
 { (void)key; mode=value; return Z62_USER_CONFIG_OK; }
 
 static unsigned char screen[480][720];
+static unsigned (*layer)[720];
 static unsigned calls,presents,flushes,mock_time,busy;
 static unsigned short mock_size[2]={720,480};
 static void mock_GUIDE_TILE(const unsigned short *r,unsigned ink)
@@ -43,33 +44,38 @@ z62_u32 grid_apply(z62_u32 style) { return !grid_style_valid(style); }
 
 static void verify(unsigned top,unsigned height)
 {
-    unsigned pixels=0;
-    for(unsigned y=0;y<480;++y) {
-        int in=y>=top && y<top+height;
-        unsigned count=0;
-        for(unsigned x=0;x<720;++x) {
-            assert(screen[y][x]==screen[y][719-x]);
-            assert(screen[y][x]==screen[479-y][x]);
-            count+=screen[y][x];
+    for(unsigned x=0;x<720;++x) {
+        unsigned opacity=0,lit=0;
+        for(unsigned y=0;y<480;++y) {
+            unsigned c=layer[y][x];
+            assert(c==layer[y][719-x] && c==layer[479-y][x]);
+            if(!c) continue;
+            assert(y>=top && y<top+height && (c&0xffffff)==0xd7d7d7);
+            opacity+=c>>24;
+            ++lit;
         }
-        if(!in) { assert(!count); continue; }
-        unsigned x=(2*(y-top)+1)*720/(2*height);
-        if(!screen[y][x] || !screen[y][719-x] || count>8)
-            fprintf(stderr,"top=%u h=%u x=%u y=%u count=%u calls=%u mode=%u style=%u\n",
-                    top,height,x,y,count,calls,mode,selected_style);
-        assert(screen[y][x] && screen[y][719-x] && count<=8);
-        pixels+=count;
+        if(!height) { assert(!lit); continue; }
+        assert(opacity==384 && lit<=4);
+        unsigned y=top+(2*x+1)*height/1440;
+        assert((layer[y][x]>>24)>=96);
     }
-    assert(pixels==(height ? 4u*720u : 0u));
-    if(height) assert(screen[top][0] && screen[239][359] && screen[240][360]);
+    if(height) {
+        assert(layer[top][0] && layer[239][359] && layer[240][360]);
+        assert((layer[top+1][1]>>24)<192);
+    }
 }
 int main(void)
 {
     void *base=(void *)0xc1800000ul;
     assert(mmap(base,0x1000000,PROT_READ|PROT_WRITE,
                 MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0)==base);
+    layer=mmap((void *)0xd0b09000ul,GRID_FRAME_BYTES+0x1000,PROT_READ|PROT_WRITE,
+               MAP_PRIVATE|MAP_ANONYMOUS|MAP_FIXED_NOREPLACE,-1,0);
+    assert(layer==(void *)0xd0b09000ul);
     WORD(GUIDE_APP_ROOTS)=GUIDE_LIVE_APP;
-    WORD(GUIDE_DISPLAY_OUTPUTS)=WORD(GUIDE_DISPLAY_ACTIVE)=1;
+    WORD(GUIDE_DISPLAY_OUTPUTS)=1;
+    WORD(GUIDE_DISPLAY_ACTIVE)=0xd045f200u;
+    WORD(GRID_FRAME_SLOT)=0xd0b09000u;
     assert(grid_style_valid(5) && !grid_style_valid(6));
     assert(grid_style_valid(4)==Z62_GRID_2X2);
     assert(z62_grid_style_order[Z62_GRID_MENU_ROWS-2]==5 || z62_grid_style_order[2]==5);
@@ -80,8 +86,8 @@ int main(void)
     assert(grid_transform(b,5) && !memcmp(a,b,sizeof(a)));
     selected_style=1; mock_time=500; framing_guide_update(); assert(!calls);
     selected_style=5; framing_guide_update(); verify(0,480);
-    assert(calls==480 && presents==1);
-    mock_time+=20; framing_guide_update(); assert(presents==1);
+    assert(!calls && !presents);
+    mock_time+=20; framing_guide_update(); assert(!presents);
     WORD(GUIDE_SHOOTING_MODE)=1; framing_guide_update(); verify(38,404);
     og_active=1; framing_guide_update(); verify(0,480);
     mode=3; framing_guide_update(); assert(screen[120][350]);
@@ -92,6 +98,31 @@ int main(void)
     WORD(GUIDE_MENU_REQUEST)=1; framing_guide_update(); verify(0,0);
     WORD(GUIDE_MENU_REQUEST)=0; framing_guide_update(); verify(0,480);
     selected_style=0; framing_guide_update(); verify(0,0);
+    /* Existing border, UI icon, identical pre-existing color, native repaint. */
+    layer[0][0]=0xff464646u;
+    layer[239][359]=0xc0d7d7d7u;
+    screen[42][63]=77;
+    unsigned previous=calls;
+    selected_style=5; framing_guide_update();
+    assert(layer[0][0]==0xff464646u && layer[240][360]);
+    layer[240][360]=0xffabcdefu;
+    mock_time+=120; framing_guide_update();
+    selected_style=1; busy=1; framing_guide_update();
+    assert(diagonal_surface);
+    busy=0; framing_guide_update();
+    assert(!diagonal_surface && screen[42][63]==77 && calls==previous);
+    assert(layer[0][0]==0xff464646u && layer[239][359]==0xc0d7d7d7u);
+    assert(layer[240][360]==0xffabcdefu);
+    layer[0][0]=layer[239][359]=layer[240][360]=0; verify(0,0);
+    WORD(GRID_FRAME_SLOT)=WORD(GUIDE_DISPLAY_ACTIVE);
+    selected_style=5; framing_guide_update(); assert(!diagonal_surface);
+    WORD(GRID_FRAME_SLOT)=0xd0b09000u;
+    mock_size[0]=640; framing_guide_update(); verify(0,0);
+    mock_size[0]=720;
+    for(unsigned i=0;i<20;++i) {
+        selected_style=5; framing_guide_update(); verify(0,480);
+        selected_style=0; framing_guide_update(); verify(0,0);
+    }
     assert(presents==flushes);
     puts("4x4 + X geometry, clipping, switching and cleanup passed");
 }
