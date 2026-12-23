@@ -2596,3 +2596,7 @@ qemu-expeed 的组合版和全功能版分别位于 artifacts/locale/log 和 art
 Clang 18.1.3，artifacts/locale/diagonal 下 full 为 DG1 全参数加 --grid-diagonal，101036 B，SHA-256 77ef63906b71dc3e4702c21af9084f951baca07d1218c32c96e99d410ae15e23。ui 使用 --grid --waveform --menu-locale --export-log --grid-diagonal，17776 B。另构建纯网格、原 2×2、带 2×2 的六行版、关闭新开关的 DG1 版，后者与基线逐字节一致。六行版仅构建，布局字 0x1188280c 在本机主镜像读数为 6，标签槽 249 待验证。tests/test_grid_diagonal.c 在 Linux 上用 clang -O2 -Iz62_extensions/sdk 分别指定 -DZ62_GRID_2X2=0 和 1，两次均通过。首次测试中模拟尺寸及时间变量与局部变量重名，改用 mock_size、mock_time 后检查通过。
 
 沿用 DG1 的 QEMU 组合验证流程与主镜像。仅对测试 RAM 预置已加载状态、配置标记和样式 5，14.5 秒调用原生网格开关 0x106ce181，15 秒调用模块，22 秒额外采集 0xc18509a4 起 24 字节为 page.bin。首次输出目录不可写，另建 artifacts/locale/diagcheck 后重跑。python3 tests/check_menu_locale_qemu.py artifacts/locale/diagcheck ../analysis/out/eg1850_mas_01700 验证五行布局、样式回调、内存恢复、576 条翻译和日志写卡通过。Z62DG002.LOG 为 grid_style=5。不能据此确认卡配置持久化或实际画面效果。
+
+### 4×4 + X 后屏细线版
+
+根据用户反馈，取消每段对角线左右各 1 像素的扩展。每两行的单条斜线从约 5 像素横向覆盖降为 3 像素（照片和 Open Gate），普通视频从 5–6 降为 3–4。保持绘制次数、原厂横竖线和画幅辅助线不变。tests/test_grid_diagonal.c 两种配置均通过，新增断言检查两条斜线像素总数 2880。沿用上版参数，输出在 artifacts/locale/thin，关闭新样式后仍与 DG1 一致。后屏细线视觉效果待真机确认。

@@ -124,19 +124,18 @@ static void guide_tile(unsigned x,unsigned y,unsigned w,unsigned h,z62_u32 ink)
 
 /* Draw both slopes as mirrored two-row spans. Carry the fractional X
  * remainder between bands, so neither slope drifts away from the corners.
- * All spans share the existing guide flush and present. */
+ * Adjacent bands meet at a corner without extra pixels on either side. */
 static void guide_diagonals(z62_u32 video,z62_u32 ink)
 {
     unsigned top=video ? GUIDE_VIDEO_Y : 0;
     unsigned height=video ? GUIDE_VIDEO_H : GUIDE_LCD_H;
     unsigned x=0,remainder=height/2;
     for(unsigned y=0;y<height;y+=2) {
-        unsigned start=x ? x-1u : 0u;
+        unsigned start=x;
         remainder+=2u*GUIDE_LCD_W;
         while(remainder>=height) { remainder-=height; ++x; }
-        unsigned end=x<GUIDE_LCD_W ? x+1u : GUIDE_LCD_W;
-        guide_tile(start,top+y,end-start,2,ink);
-        guide_tile(GUIDE_LCD_W-end,top+y,end-start,2,ink);
+        guide_tile(start,top+y,x-start,2,ink);
+        guide_tile(GUIDE_LCD_W-x,top+y,x-start,2,ink);
     }
 }
 #endif

@@ -43,6 +43,7 @@ z62_u32 grid_apply(z62_u32 style) { return !grid_style_valid(style); }
 
 static void verify(unsigned top,unsigned height)
 {
+    unsigned pixels=0;
     for(unsigned y=0;y<480;++y) {
         int in=y>=top && y<top+height;
         unsigned count=0;
@@ -53,11 +54,13 @@ static void verify(unsigned top,unsigned height)
         }
         if(!in) { assert(!count); continue; }
         unsigned x=(2*(y-top)+1)*720/(2*height);
-        if(!screen[y][x] || !screen[y][719-x] || count>12)
+        if(!screen[y][x] || !screen[y][719-x] || count>8)
             fprintf(stderr,"top=%u h=%u x=%u y=%u count=%u calls=%u mode=%u style=%u\n",
                     top,height,x,y,count,calls,mode,selected_style);
-        assert(screen[y][x] && screen[y][719-x] && count<=12);
+        assert(screen[y][x] && screen[y][719-x] && count<=8);
+        pixels+=count;
     }
+    assert(pixels==(height ? 4u*720u : 0u));
     if(height) assert(screen[top][0] && screen[239][359] && screen[240][360]);
 }
 int main(void)
