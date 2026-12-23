@@ -2525,3 +2525,19 @@ python3 z62_extensions/tools/build_package.py \
 **真机反馈。** 用户确认 Z6II 电量百分比同步版真机测试通过。未提供具体构建哈希或逐场景记录，不能据此确认手柄、低电量、竖屏及配置持久化等所有场景。
 
 **发布包同步（2026-12-23）。** 用户合并 PR #3（取景网格）与 PR #4（电池百分比）后，从最新 master 重新构建全功能包并同步 `release/Z62APP.BIN`、`release/Z62APP.BIN.json` 与 `sd/` 副本：90,164 字节，SHA-256 `d079b2785d6d21ac0c39e1d6e9b659b840adaf102a0de1d8fe04688dba0e1ba7`；`docs/raw-video.md` 中发布哈希同步更新。19 项 Python 测试通过，`git diff --check` 无输出。
+
+## Z6II C 1.70 焦距显示
+
+[使用与限制](focal-length.md)。参考 JKWTCN/z7ii-extensions v0.41.0 的 focal_length（MIT）。本地 ../analysis/out/ 下 z72_eg1840_mas_01700 与 eg1850_mas_01700 的 SHA-256 依次为 478caf02dba41fa9144c0c4b6e1a051dc556d40e51a79a308bdd1169efb9dbbe、bb83613121f843d65101da936d942acdc513d86dbd3abc26259d0d870d03f5d4。以 0x10020000 为文件基址，Python 3.15.3、Capstone 5.0.7 Thumb 模式按下列入口反汇编。
+
+**静态证据。** Z7 查询跳板 0x10634176 单独按前缀无法唯一匹配。Z6 0x106373ca 同样跳到 0x10100490，0x104d1b46 与 0x104d1b68 分别以 0x2014 和 0x2001 调用，后一处又乘 10。Z6 的 0x1094e9c8 指向 0x1052aee3，0x1094f8bc 指向 0xc1821400。0x1052aee2 取快照 +0x37c，0x1052af48 起访问第 60 项、描述符 +0x2c、控制块 +1 和 +0x24；除 10 后调用 0x103fc844 格式化，写对象 +0x40 为 0x2ed，调用 0x105260de，在 0x1052af8a 调用 0x105268d4 提交 19/60/0 和样式 1 或 0x2f8。控件布局沿用直方图的 0x10557d4b、0x10557d17、0x10525c35。0x10525b1c 的页面排除和 0x10554cfe 的刷新判定按同源函数映射，未逐个真机验证。
+
+**推断与取舍。** 类型 1/3、十分之一毫米、零值保持、全一无效及 +0x31c/+0x370 双标志沿用 Z7 语义，待电子镜头、转接环及电动变焦镜头实测。只在原厂取景刷新后核对文字，不移植 Z7 的内联提交拦截；仍需观察原厂重绘是否引起闪动。配置 FOC1 默认关。全组合根菜单第七行占用 255+6，因此将 RAW 卷标签改至 255+38。需实机确认两菜单文字、保存与重启。
+
+**测试。** z62-module-build，Clang 18.1.3，单项见功能文档，组合沿用 battery-percent.md 第二条命令加 --focal-length 并输出 artifacts/focal-full/Z62APP.BIN。单项 20456 字节 3aeb88b91b107219b696cc552bd03052beb4b1e218a3b778da24e7c1a04176bc，组合 87964 字节 b621c974c95382dbaf25724d2657959be36471c1b6937993b287d50878ab95e8。不启用时与 battery-sync-full 哈希相同。按 tests/test_focal_length.c 文件头命令运行主机模拟，检查刷新、共享文本被改写、切换输出、录像、断开和 PZ 让位。构建镜像缺 numpy，改用 qemu-expeed-app 运行 python3 -m unittest discover -s tests，19 项通过。
+
+在 qemu-expeed-app 内运行 python3 tests/check_focal_qemu.py /work/qemu-expeed focal1，预置 RAM 配置，18/22/26/29/32/36 秒的原始快照在 ../qemu-expeed/out/focal1。描述符 +0x28 为 1，+0x2c 为 0xc18213d0，菜单已安装，GUI 持续更新，29/32 秒录像状态为 2。模拟器未提供有效镜头，类型、模块保存的对象与焦距均为零。此测试不覆盖实卡。
+
+**模拟读数。** 仅在 artifacts/focal-sim 的单项源码副本中，以类型 1、照片 350 和视频 245 替代两次镜头查询。首次脚本因编译优化移除 sampled_focal 符号而停止，去掉对应采样后重跑，见 ../qemu-expeed/out/focal3。控件对象 0xc1fc45fc，18 秒值 350、可见，DISP 后 22 秒隐藏，26/29/32 秒值 245、可见。停录后 36 秒值仍为 245，控制块前两字节 01 00，处于隐藏状态。尚不能区分原厂刷新中途、页面掩码和持续隐藏，需实机检查停录恢复和闪动。此处只检验内存状态，未核对屏幕像素，未将模拟输入编入交付件。
+
+**真机反馈。** 用户确认 Z6II 焦距显示真机测试通过。未提供测试文件哈希或逐场景记录，尚不能单独确认停录恢复、EVF、转接环、电动变焦及与新版网格组合的表现。
