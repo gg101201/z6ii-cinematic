@@ -2565,3 +2565,11 @@ Clang 18.1.3，运行 tests/check_menu_locale.py 加全功能模块路径。六�
 qemu-expeed 的组合版和全功能版分别位于 artifacts/locale/log 和 artifacts/locale/logfull。各自的 combo/Z62APP.BIN 用 tools/qemu_module_image.py 转换，仅在测试 RAM 预置 z62_user_config_state=2，跳过模拟环境启动读卡。scripts/emu/make_sd_image.py 创建临时 FAT32 卡，mcopy 写入模块及内容为 existing 加换行的 Z62DG000.LOG。虚拟 14 s 加载，15 s 调入口，17/20 s 分别用 --late-call 调清单中 log_request，22 s 采集模块和字体根，结束后 mcopy 取回日志。运行 `python3 tests/check_menu_locale_qemu.py artifacts/locale/logfull ../analysis/out/eg1850_mas_01700`。两次都保留 000，生成 001、002，均含 [end]。全功能版每份 668 B，状态 A:002，36 组共 576 个标签、字体索引、菜单行和开关检查通过。直接调用回调未覆盖按键、画面重绘、真实双卡和录像。tests/test_export_log.c 模拟无卡、录像、查询异常、写失败、编号回绕和占满。21 项 Python、3 项 C、8 种本地化组合通过。
 
 [使用说明](export-log.md)。ABI 1 不提供加载卡和宿主修订号。模块卡为导出时按 B/A 查询推断。对焦数据仅是绘制候选项，未移植 Z7II 私有的主副异常记录接口。DG1 未经真机验证。
+
+### 待修复 RAW-001 · 1080p 12-bit RAW 单录出现丢帧
+
+**状态：待排查，尚未修复。** 2026-12-23，Z6II C 1.70，Z62-L10N-DG1。真机日志 Z62DG002.LOG 和 Z62DG003.LOG 均完整导出，后者记录了实际录像数据。
+
+- Z62DG003.LOG（16:35:43）记录 1920×1080、12-bit、仅 RAW、Open Gate 关闭、EI 第 7 档。produced=2076，written=2076，dropped=4，按 4 / (2076 + 4) 估算丢帧率约 0.192%。dma_fail=0，error=0，stop_cause=1（正常停录）。
+- 采集成功与写入计数相等。单份日志无法确定丢帧发生时点或根因，实际帧率和录像时长未知。elapsed_ms 是模块运行时间。
+- 后续对照同次录像的 ZRV 帧号和 RST 源帧、队列记录（如有），区分源帧跳号、采集检查失败与写卡拥堵。按相同设置复测，核对帧连续性、丢帧计数和音画同步。
