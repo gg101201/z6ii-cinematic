@@ -47,7 +47,6 @@ LABEL(44,USER,"U1/U2/U3 extensions","U1/U2/U3 扩展设置","U1/U2/U3 擴充設�
 LABEL(45,SCREENSHOT,"Screenshot","屏幕截图","螢幕截圖")
 LABEL(46,HELP,"Menu help and values","菜单帮助与数值显示","選單說明與數值顯示")
 LABEL(47,LOCALE,"Menu localization","菜单本地化","選單在地化")
-LABEL(48,LOG,"Export logs","导出日志","匯出記錄")
 LABEL(49,INVERT,"Inverted playback","倒置照片回放","倒置相片重播")
 LABEL(50,GROUP,"Burst group playback","连拍分组回放","連拍分組重播")
 LABEL(51,FILTER,"Filtered playback","筛选的播放","篩選重播")
@@ -81,4 +80,9 @@ LABEL(00,GOLDEN,"Golden ratio","黄金分割","黃金分割")
 #if defined(Z62_CATALOG_ALL) || defined(Z62_BATTERY_PERCENT) || defined(Z62_FOCAL_LENGTH) || (Z62_WITH_MODULE_CONFIG && Z62_RAW12_VIDEO)
 LABEL(00,ON,"On","开启","開啟")
 #endif
+#if defined(Z62_CATALOG_ALL) || Z62_WITH_GRID || defined(Z62_BATTERY_PERCENT) || defined(Z62_FOCAL_LENGTH) || (Z62_WITH_MODULE_CONFIG && (Z62_RAW12_VIDEO || Z62_WITH_WAVEFORM))
 LABEL(00,OFF,"Off","关闭","關閉")
+#endif
+#if defined(Z62_CATALOG_ALL) || Z62_EXPORT_LOG
+LABEL(48,LOG,"Export log","导出日志","匯出記錄")
+#endif

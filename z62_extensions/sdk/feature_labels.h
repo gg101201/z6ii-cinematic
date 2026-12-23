@@ -2,7 +2,7 @@
 #ifndef Z62_FEATURE_LABELS_H
 #define Z62_FEATURE_LABELS_H
 #include "z62.h"
-#if Z62_WITH_GRID || defined(Z62_BATTERY_PERCENT)
+#if Z62_WITH_GRID || defined(Z62_BATTERY_PERCENT) || Z62_EXPORT_LOG
 #include "menu_golden_font.h"
 #define Z62_LABEL_FONT 1
 #endif
@@ -78,6 +78,9 @@ static void z62_labels_install(void)
         s->style[id]=styles[Z62_TEMPLATE];
 #if Z62_LABEL_FONT
     z62_golden_font_prepare(&s->font,z62_label_copy,styles[Z62_TEMPLATE]);
+#if Z62_EXPORT_LOG
+    s->style[Z62_LABEL_LOG]=Z62_GOLDEN_STYLE;
+#endif
 #ifdef Z62_BATTERY_PERCENT
     s->style[Z62_LABEL_BATTERY]=Z62_GOLDEN_STYLE;
 #endif

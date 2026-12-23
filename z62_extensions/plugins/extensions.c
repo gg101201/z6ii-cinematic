@@ -57,6 +57,9 @@
 #ifndef Z62_RAW12_VIDEO
 #define Z62_RAW12_VIDEO 0
 #endif
+#ifndef Z62_EXPORT_LOG
+#define Z62_EXPORT_LOG 0
+#endif
 #ifndef Z62_MENU_EXTRA_ROWS
 #ifdef Z62_BATTERY_PERCENT
 #define Z62_BATTERY_ROWS 1
@@ -68,7 +71,7 @@
 #else
 #define Z62_FOCAL_ROWS 0
 #endif
-#define Z62_MENU_EXTRA_ROWS ((Z62_WITH_WAVEFORM ? 4 : 2) + (Z62_RAW12_VIDEO ? 1 : 0) + Z62_BATTERY_ROWS + Z62_FOCAL_ROWS)
+#define Z62_MENU_EXTRA_ROWS ((Z62_WITH_WAVEFORM ? 4 : 2) + (Z62_RAW12_VIDEO ? 1 : 0) + Z62_BATTERY_ROWS + Z62_FOCAL_ROWS + Z62_EXPORT_LOG)
 #endif
 #if Z62_WITH_MOVIE
 #include "movie_limit.h"
@@ -106,13 +109,23 @@ static void portrait_popup_export_step(void);
 #include "grid_trace.c"
 #endif
 
+#if Z62_EXPORT_LOG
+#include "export_log.h"
+#endif
+
 z62_u32 z62_main(const struct z62_api *api)
 {
     if (!api || api->abi!=Z62_ABI || api->target!=Z62_TARGET) return 1;
 #if Z62_WITH_GRID
     if (!grid_ready(api) || !z62_grid_menu_ready()) return 5;
 #endif
+#if Z62_EXPORT_LOG
+    log_start_ms=log_now();
+#endif
     z62_user_config_load();
+#if Z62_EXPORT_LOG
+    log_config_ms=log_now()-log_start_ms;
+#endif
 #if Z62_WITH_MOVIE
     if (!movie_limit_ready()) return 2;
 #endif

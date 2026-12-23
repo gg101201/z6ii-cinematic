@@ -1185,7 +1185,14 @@ static u32 portrait_draw(volatile u32 *message,u32 outputs,u32 orientation)
         stock=(struct box){x,LCD_H-y-h,w,h};
     }
     if (page==LIVE && ((image && command!=0x1c && focus_color(source[8])) ||
-        (command==0x13 && focus_color(source[4]))) && !movie_meter_segment(stock)) return 0;
+        (command==0x13 && focus_color(source[4]))) && !movie_meter_segment(stock)) {
+#if Z62_EXPORT_LOG
+        ++log_focus_candidates;
+        log_focus_w=stock.w;
+        log_focus_h=stock.h;
+#endif
+        return 0;
+    }
     struct box meter;
     if (page==LIVE && !image && movie_meter_label(stock,&meter,layout)) return 0;
 

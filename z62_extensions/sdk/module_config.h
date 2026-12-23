@@ -38,6 +38,25 @@
 #if Z62_WITH_MODULE_CONFIG
 static struct z62_menu_storage module_config_menu;
 static z62_u32 module_config_installed;
+#if Z62_EXPORT_LOG
+/* Dedicated slots keep the eighth root label away from RAW MOV (255+7). */
+enum { LOG_TITLE_SLOT=297, LOG_VALUE_SLOT=298 };
+static z62_u32 log_row,log_pending,log_start_ms,log_config_ms,log_menu_ms;
+#if Z62_WITH_PORTRAIT
+static volatile z62_u32 log_focus_candidates,log_focus_w,log_focus_h;
+#endif
+static z62_u32 log_now(void)
+{
+    return MODULE_CONFIG_CALL(0x106317d5u,z62_u32,void)();
+}
+static z62_u32 log_request(z62_u32 a,z62_u32 b,z62_u32 c,z62_u32 d)
+{
+    (void)a;(void)b;(void)c;(void)d;
+    __atomic_store_n(&log_pending,1u,__ATOMIC_RELEASE);
+    return 0;
+}
+static void log_worker(void);
+#endif
 #ifdef Z62_BATTERY_PERCENT
 #define BATTERY_CONFIG_KEY 0x42505431u /* BPT1 */
 static z62_u32 battery_on, battery_row;
@@ -633,7 +652,24 @@ static void module_config_worker(void *ignored)
             focal_row=count;
             rows[count++]=(struct z62_menu_row){"Focal length",focal_open,focal_enabled()?0xd2u:0xd1u,0u};
 #endif
+#if Z62_EXPORT_LOG
+            log_row=count;
+            rows[count++]=(struct z62_menu_row){0,log_request,0xd7u,LOG_VALUE_SLOT};
+#endif
             if(!z62_menu_prepare_rows(&module_config_menu,rows,count)) {
+#if Z62_EXPORT_LOG
+                z62_menu_dynamic_label("---",LOG_VALUE_SLOT,2u);
+#if Z62_WITH_MENU_LOCALE
+                if(z62_labels_ready)
+                    z62_localize_row(module_config_menu.rows[log_row],Z62_LABEL_LOG);
+                else
+#endif
+                {
+                    z62_menu_dynamic_label("Export log",LOG_TITLE_SLOT,0u);
+                    module_config_menu.rows[log_row][0]=LOG_TITLE_SLOT;
+                }
+                log_menu_ms=log_now()-log_start_ms;
+#endif
 #if Z62_WITH_MENU_LOCALE
                 module_config_localize();
 #endif
@@ -664,6 +700,10 @@ static void module_config_worker(void *ignored)
             if(module_config_menu.rows[MODULE_CONFIG_FRAME_GUIDE_ROW][5]!=guide)
                 z62_menu_update_row_value(&module_config_menu,MODULE_CONFIG_FRAME_GUIDE_ROW,guide);
         }
+#endif
+#if Z62_EXPORT_LOG
+        if(module_config_installed && __atomic_load_n(&log_pending,__ATOMIC_ACQUIRE))
+            log_worker();
 #endif
         z62_u32 delay_ticks=module_config_installed ? 100u : 10u;
 #if Z62_WITH_WAVEFORM

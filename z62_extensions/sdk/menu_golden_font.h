@@ -4,6 +4,9 @@
 #include "z62.h"
 #include "menu_battery_glyphs.h"
 #include "menu_region_glyphs.h"
+#if Z62_EXPORT_LOG && Z62_WITH_MENU_LOCALE
+#include "menu_log_glyphs.h"
+#endif
 #ifdef Z62_MENU_SOUND_FONT
 #include "menu_sound_glyphs.h"
 enum { Z62_SOUND_GLYPHS=9, Z62_SOUND_FONT_BYTES=1894+sizeof(sound_u542c)+sizeof(sound_u807d) };
@@ -32,6 +35,9 @@ enum {
 #if Z62_WITH_GRID
         +4
 #endif
+#if Z62_EXPORT_LOG
+        +7
+#endif
         ,
     Z62_GOLDEN_INDEX=Z62_GOLDEN_HEADER+8+Z62_GOLDEN_GLYPHS*6,
     Z62_GOLDEN_OUTLINES=Z62_GOLDEN_INDEX+10+(Z62_GOLDEN_GLYPHS+1)*2,
@@ -42,6 +48,9 @@ enum {
 #endif
 #if Z62_WITH_GRID
         +277+303+349+312
+#endif
+#if Z62_EXPORT_LOG
+        +128+sizeof(diagnostics_u532f)+235+sizeof(diagnostics_u5fd7)+91+322+547
 #endif
 #else
     Z62_GOLDEN_GLYPHS=31+Z62_SOUND_GLYPHS+Z62_PLAYBACK_GLYPHS, Z62_GOLDEN_HEADER=0x40,
@@ -184,9 +193,18 @@ static inline void z62_golden_font_prepare(struct z62_golden_font *font,
     } glyphs[Z62_GOLDEN_GLYPHS]={
 #if Z62_WITH_MENU_LOCALE
         {0x0000,207,0x109e7e1eu+0x10a52u}, /* .notdef */
+#if Z62_EXPORT_LOG
+        {0x51fa,128,0x10a01555u}, /* 出 */
+#endif
         {0x5206,252,0x109e7e1eu+0x1ee35u}, /* 分 */
 #if Z62_WITH_GRID
         {0x5272,277,0x10b6b2e9u+0x188d2u}, /* 割 */
+#endif
+#if Z62_EXPORT_LOG
+        {0x532f,sizeof(diagnostics_u532f),(z62_u32)diagnostics_u532f}, /* 匯 */
+        {0x5bfc,235,0x10a034d3u}, /* 导 */
+        {0x5fd7,sizeof(diagnostics_u5fd7),(z62_u32)diagnostics_u5fd7}, /* 志 */
+        {0x65e5,91,0x10a1c4f0u}, /* 日 */
 #endif
 #ifdef Z62_BATTERY_PERCENT
         {0x663e,sizeof(battery_u663e),(z62_u32)battery_u663e}, /* 显 */
@@ -194,10 +212,18 @@ static inline void z62_golden_font_prepare(struct z62_golden_font *font,
         {0x7535,sizeof(battery_u7535),(z62_u32)battery_u7535}, /* 电 */
         {0x767e,sizeof(battery_u767e),(z62_u32)battery_u767e}, /* 百 */
         {0x793a,sizeof(battery_u793a),(z62_u32)battery_u793a}, /* 示 */
+#endif
+#if Z62_EXPORT_LOG
+        {0x8a18,322,0x109a6c9cu}, /* 記 */
+#endif
+#ifdef Z62_BATTERY_PERCENT
         {0x91cf,sizeof(battery_u91cf),(z62_u32)battery_u91cf}, /* 量 */
 #endif
 #if Z62_WITH_GRID
         {0x91d1,303,0x10977a68u+0x26691u}, /* 金 */
+#endif
+#if Z62_EXPORT_LOG
+        {0x9304,547,0x109c97e7u}, /* 錄 */
 #endif
 #ifdef Z62_BATTERY_PERCENT
         {0x96fb,sizeof(battery_u96fb),(z62_u32)battery_u96fb}, /* 電 */

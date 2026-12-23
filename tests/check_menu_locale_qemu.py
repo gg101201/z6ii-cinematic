@@ -34,6 +34,13 @@ def check(folder, firmware):
     assert texts == 0x116c1ffc
     assert read(styles, 0x9e4) == read(0x11081940, 0x9e4)
     keys = ['FOCAL', 'BATTERY', 'GOLDEN', 'ON', 'OFF']
+    export = manifest['configuration'].get('export_log')
+    full = manifest['configuration'].get('raw12_video')
+    if full:
+        keys = ('FOCAL BATTERY RAW EI CARD_AUTO CARD_A CARD_B MOV_OFF MOV_ON AUTO '
+                'HIST GUIDE GOLDEN ON OFF').split()
+    if export:
+        keys.append('LOG')
     labels = [r for r in rows() if r[1] in keys]
     assert [r[1] for r in labels] == keys
     for lang in range(36):
@@ -45,7 +52,7 @@ def check(folder, firmware):
             start, end = pointer(index, i), pointer(index, i + 1)
             text = read(pointer(texts, lang) + start, end - start).decode('utf-16le')
             assert text == label[{8: 3, 9: 4}.get(lang, 2)], (lang, i, text)
-    print('36 stock banks preserved, 180 labels decoded')
+    print(f'36 stock banks preserved, {36 * len(keys)} labels decoded')
 
     faces, sizes, groups = struct.unpack_from('<3I', roots)
     for table, stock, count in ((faces, 0x10c10bbc, 24), (sizes, 0x10c10c1c, 24),
@@ -54,7 +61,7 @@ def check(folder, firmware):
     font = pointer(faces, 24)
     assert read(pointer(groups, 18) + 64, 1) == read(pointer(groups, 18) + 72, 1) == bytes([24])
     mapping, index, outlines = struct.unpack('<3I', read(font + 40, 12))
-    expected = sorted(set('\0黄金分割黃電量百分比顯示电显'))
+    expected = sorted(set('\0黄金分割黃電量百分比顯示电显' + ('导出日志匯記錄' if export else '')))
     assert int.from_bytes(read(font + mapping + 6, 2), 'little') == len(expected)
     for i, char in enumerate(expected):
         code, glyph = struct.unpack('<HH', read(font + mapping + 8 + i * 6, 4))
@@ -72,10 +79,29 @@ def check(folder, firmware):
     row('z62_grid_menu', 0, 'OFF')
     row('z62_grid_menu', 3, 'GOLDEN')
     print('grid rows OK')
-    for i, key in enumerate(('BATTERY', 'FOCAL'), 2):
+    if full:
+        for index, key in enumerate(('RAW', 'HIST', 'GUIDE', 'EI'), 1):
+            row('module_config_menu', index, key)
+    for i, key in enumerate(('BATTERY', 'FOCAL'), 5 if full else 2):
         row('module_config_menu', i, key)
         for n, choice in enumerate(('OFF', 'ON')):
             row(key.lower() + '_page', n, choice, 30 * 4)
+    if export:
+        last = 7 if full else 4
+        row('module_config_menu', last, 'LOG')
+        assert word(base + symbols['module_config_menu'] + 28 * last + 20) == 298
+        assert read(base + symbols['log_result'], 6) == b'A:002\0'
+        assert (folder / 'Z62DG000.LOG').read_bytes() == b'existing\n'
+        for n in ('001', '002'):
+            name = 'Z62DG' + n + '.LOG'
+            report = (folder / name).read_bytes()
+            assert ('file=A:\\' + name).encode() in report
+            assert report.endswith(b'[end]\r\n')
+            assert b'locale_ready=1' in report
+            if full:
+                assert b'raw_module=1' in report and b'written=' in report
+        assert not word(base + symbols['log_pending'])
+        print('log row ready, export worker idle')
     print('setup rows and choices OK')
 
 

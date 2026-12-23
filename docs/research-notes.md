@@ -2553,3 +2553,15 @@ python3 z62_extensions/tools/build_package.py \
 Clang 18.1.3，运行 tests/check_menu_locale.py 加全功能模块路径。六个子集及全功能版均通过三语文本检查。全功能参数沿用工作区 EI-test/flags.json 的 20_full，增加 --menu-locale 后 96156 B，BSS 795344 B，SHA-256 为 777403891693f47150416fa4489bf66ad417362de12e5425c46d6460b4aae4bd。关闭时 91516 B，BSS 329104 B，与原 20_full 哈希一致。此分支未引入独立的 EI 启动修复，未更新 release。
 
 首次网格单项 QEMU 运行未得到快照，具体原因未确认。组合复测仅在 RAM 中预置配置已加载，排除卡读写。qemu-expeed 虚拟 14 s 装入，15 s 调用返回，22 s 采样。artifacts/locale/combo 原始模块 SHA-256 为 d3f4486d2c3c4dcd5dec343aafb1685c72fbeb1589fc8ed516534b4584deee55。tests/check_menu_locale_qemu.py 核对 36 组原厂偏移和属性、原厂样式、180 个译文、补充字形映射及轮廓范围、网格/电量/焦距行和开关通过。未证明真机字形渲染、语言切换、持久化、启动稳定性或 RAW 及波形菜单运行效果。
+
+<a id="export-log-c170"></a>
+
+### Z6II C 1.70 手动导出日志 DG1
+
+用户反馈上一版本地化全功能版真机通过，未提供逐场景或哈希记录。工作区上一版 full-ei 的 SHA-256 为 d452efc05d52f5ebc2ad7574bc85b692195e60ca732204d7473f9b9e8b7947cf。3c26c66 保留 70632a2 的 EI 空闲保护。DG1 只增加 --export-log，关掉该选项重建与上一版逐字节相同。Clang 18.1.3，构建参数为 `--portrait --portrait-live-invalidate-probe-hook --battery-percent --focal-length --grid --waveform --movie --video-rotation --raw12-video --raw12-video-source-trace --raw12-video-queue-trace --raw12-video-direct-write --raw12-video-mxic-test --raw12-video-mxic-window --raw12-video-advance2 --raw12-hook-priority 8 --raw12-card-priority 10 --raw12-card-core 2 --raw12-video-hash-accept --opengate --opengate-mov --menu-locale --export-log`。artifacts/locale/log/full/Z62APP.BIN 100580 B，SHA-256 为 04ff66e69bc4b3508486bcd514164a869369c5accc164f56b8b7700bb1a566ec。
+
+参考 JKWTCN/z7ii-extensions 的 diagnostics/export.c 和 glyphs.h。固件镜像同上节。出、导、日、記、錄分别用源镜像的 128、235、91、322、547 字节轮廓比对本机镜像，每段仅匹配一处，位置 0x10a01555、0x10a034d3、0x10a1c4f0、0x109a6c9c、0x109c97e7。匯、志为上游 OFL 子集。附加设定行不用槽 262，以免覆盖 RAW 的 MOV 选择。英文回退和状态用 297、298。文件服务沿用 user_config.h 和 menu_snapshot_diag.h。仅查询返回 0x043a0084 才新建。打开、写入、关闭均检查结果，短写亦判失败。检查与创建分开，无法保证外部同时创建同名文件时的原子性。
+
+qemu-expeed 的组合版和全功能版分别位于 artifacts/locale/log 和 artifacts/locale/logfull。各自的 combo/Z62APP.BIN 用 tools/qemu_module_image.py 转换，仅在测试 RAM 预置 z62_user_config_state=2，跳过模拟环境启动读卡。scripts/emu/make_sd_image.py 创建临时 FAT32 卡，mcopy 写入模块及内容为 existing 加换行的 Z62DG000.LOG。虚拟 14 s 加载，15 s 调入口，17/20 s 分别用 --late-call 调清单中 log_request，22 s 采集模块和字体根，结束后 mcopy 取回日志。运行 `python3 tests/check_menu_locale_qemu.py artifacts/locale/logfull ../analysis/out/eg1850_mas_01700`。两次都保留 000，生成 001、002，均含 [end]。全功能版每份 668 B，状态 A:002，36 组共 576 个标签、字体索引、菜单行和开关检查通过。直接调用回调未覆盖按键、画面重绘、真实双卡和录像。tests/test_export_log.c 模拟无卡、录像、查询异常、写失败、编号回绕和占满。21 项 Python、3 项 C、8 种本地化组合通过。
+
+[使用说明](export-log.md)。ABI 1 不提供加载卡和宿主修订号。模块卡为导出时按 B/A 查询推断。对焦数据仅是绘制候选项，未移植 Z7II 私有的主副异常记录接口。DG1 未经真机验证。

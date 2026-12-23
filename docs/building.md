@@ -73,7 +73,8 @@ llvm-nm --version
 | --- | --- | --- |
 | `--portrait` | LCD 拍摄信息、触控和已适配菜单的竖屏路径 | 无 |
 | `--evf` | 实验性 EVF 竖屏拍摄信息 | 自动启用 `--portrait` |
-| `--menu-locale` | [统一菜单本地化](menu-localization.md)，实验选项 | 默认关闭，需启用网格、电量、焦距、RAW 菜单或波形菜单之一 |
+| `--export-log` | [导出日志](export-log.md)，手动生成 Z62DGnnn.LOG | 使用正常设定菜单，可搭配 `--menu-locale` |
+| `--menu-locale` | [统一菜单本地化](menu-localization.md)，实验选项 | 默认关闭，需启用网格、电量、焦距、RAW 菜单、导出日志或波形菜单之一 |
 | `--focal-length` | [焦距显示](focal-length.md)，沿用原厂焦距控件 | 自动启用取景刷新回调，需保留模块配置菜单。Focal length 默认 Off |
 | `--battery-percent` | 后屏[电量百分比](battery-percent.md)，跟随原厂电池图层显隐 | 自动启用竖屏刷新回调，需保留模块配置菜单。Battery percent 默认 Off |
 | `--waveform` | 照片和视频模式的 LCD [实时亮度波形图](waveform.md)；照片和视频模式另含[画幅辅助线](framing-guide.md)（1:1、4:3、2:1、2.35:1、3:1） | 保留默认配置菜单，以便切换 HIST / WAVE 与 Framing guide |

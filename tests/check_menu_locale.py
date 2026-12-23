@@ -11,6 +11,7 @@ from test_menu_locale import CATALOG, rows
 BUILD = CATALOG.parents[1] / 'tools/build.py'
 RAW = 'RAW EI CARD_AUTO CARD_A CARD_B MOV_OFF MOV_ON AUTO ON OFF'
 CASES = {
+    '--export-log': 'LOG',
     '--grid --no-module-config': 'GOLDEN OFF',
     '--battery-percent': 'BATTERY ON OFF',
     '--focal-length': 'FOCAL ON OFF',
@@ -46,5 +47,9 @@ if __name__ == '__main__':
                             '--output', str(image)], check=True, stdout=subprocess.DEVNULL)
             check(image, keys.split())
         if len(sys.argv) > 1:
-            check(Path(sys.argv[1]), ('FOCAL BATTERY ' + RAW.split(' ON')[0] +
-                                      ' HIST GUIDE GOLDEN ON OFF').split())
+            image = Path(sys.argv[1])
+            config = json.loads(image.with_suffix('.BIN.json').read_text())['configuration']
+            keys = ('FOCAL BATTERY ' + RAW.split(' ON')[0] + ' HIST GUIDE GOLDEN ON OFF').split()
+            if config.get('export_log'):
+                keys.append('LOG')
+            check(image, keys)
