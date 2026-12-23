@@ -77,7 +77,22 @@ def check(folder, firmware):
         assert not word(address + 16) & 0x200
 
     row('z62_grid_menu', 0, 'OFF')
-    row('z62_grid_menu', 3, 'GOLDEN')
+    diagonal = manifest['configuration'].get('grid_diagonal', False)
+    two = manifest['configuration'].get('grid_2x2', False)
+    count = 4 + int(two) + int(diagonal)
+    row('z62_grid_menu', count - 1, 'GOLDEN')
+    if diagonal:
+        grid = base + symbols['z62_grid_menu']
+        header = struct.unpack('<6I', (folder / 'page.bin').read_bytes())
+        assert header[3] == grid and header[5] == count * 0x10001
+        index = 4 if two else 2
+        assert word(grid + 28 * index) == 250 - int(two) + index
+        events = word(header[4] + index * 4)
+        handlers = {word(events + i * 16): word(events + i * 16 + 4) for i in range(17)}
+        assert handlers[0x258] == handlers[0x27e] == base + symbols['z62_grid_menu_four_x']
+        assert word(base + symbols['grid_saved_style']) == 5
+        assert word(base + symbols['selected_style']) == 5
+        print('4x4 + X menu, callbacks and in-memory restore OK')
     print('grid rows OK')
     if full:
         for index, key in enumerate(('RAW', 'HIST', 'GUIDE', 'EI'), 1):

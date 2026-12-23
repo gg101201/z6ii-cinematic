@@ -117,8 +117,39 @@ static void guide_tile(unsigned x,unsigned y,unsigned w,unsigned h,z62_u32 ink)
     CALL(GUIDE_TILE,void,const unsigned short *,z62_u32)(rect,ink);
 }
 
+#if Z62_GRID_DIAGONAL
+#include "grid_menu.h"
+/* Transient overlay bit, never saved as a framing-guide setting. */
+#define GUIDE_DIAGONALS 0x100u
+
+/* Draw both slopes as mirrored two-row spans. Carry the fractional X
+ * remainder between bands, so neither slope drifts away from the corners.
+ * All spans share the existing guide flush and present. */
+static void guide_diagonals(z62_u32 video,z62_u32 ink)
+{
+    unsigned top=video ? GUIDE_VIDEO_Y : 0;
+    unsigned height=video ? GUIDE_VIDEO_H : GUIDE_LCD_H;
+    unsigned x=0,remainder=height/2;
+    for(unsigned y=0;y<height;y+=2) {
+        unsigned start=x ? x-1u : 0u;
+        remainder+=2u*GUIDE_LCD_W;
+        while(remainder>=height) { remainder-=height; ++x; }
+        unsigned end=x<GUIDE_LCD_W ? x+1u : GUIDE_LCD_W;
+        guide_tile(start,top+y,end-start,2,ink);
+        guide_tile(GUIDE_LCD_W-end,top+y,end-start,2,ink);
+    }
+}
+#endif
+
 static void guide_draw_mode(z62_u32 mode,z62_u32 video,z62_u32 ink)
 {
+#if Z62_GRID_DIAGONAL
+    if(mode&GUIDE_DIAGONALS) {
+        guide_diagonals(video,ink);
+        mode&=~GUIDE_DIAGONALS;
+        if(mode==FRAME_GUIDE_OFF) return;
+    }
+#endif
     const struct guide_rect (*rects)[2]=video ? guide_rects_video : guide_rects_photo;
     for(unsigned i=0;i<2u;++i) {
         const struct guide_rect *rect=&rects[mode][i];
@@ -129,6 +160,9 @@ static void guide_draw_mode(z62_u32 mode,z62_u32 video,z62_u32 ink)
 void framing_guide_update(void)
 {
     z62_u32 mode=framing_guide_mode(),video=0u;
+#if Z62_GRID_DIAGONAL
+    if(selected_style==Z62_GRID_FOUR_X) mode|=GUIDE_DIAGONALS;
+#endif
     int active=mode!=FRAME_GUIDE_OFF && guide_live_view(&video);
     if(!active) {
         if(!guide_drawn) return;

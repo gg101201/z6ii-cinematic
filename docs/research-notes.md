@@ -2588,3 +2588,11 @@ qemu-expeed 的组合版和全功能版分别位于 artifacts/locale/log 和 art
 - 导出时模块运行 8.908 秒，RAW 开启，抑制 MOV，Open Gate 关闭，EI 第 7 档。波形图、3:1 辅助线、4×4 网格、电量和焦距显示已启用。电量 42%，焦距 50 mm。以上为导出时设置，故障瞬间的状态未确认。
 - 宽、高、位深、采集、写入、丢帧、DMA 失败、停录原因和错误码均为 0。DG1 不保留跨重启崩溃记录。无法确认本次导出是否在重启后，不能据此排除故障，也不能沿用 DG003 的分辨率和帧数。
 - 后续优先排查死机。若有同次录制的 ZRV、RST，核对末帧与写卡队列，再分组检查显示叠加和录像路径。分别验收屏幕稳定性、相机响应与文件完整性。
+
+### Z6II C 1.70 取景网格 4x4 + X（真机待测）
+
+以 8410f8f 的 DG1 为代码基线，增加 --grid-diagonal，需 --grid --waveform。沿用后屏画幅辅助线的矩形绘制与刷新流程。保留原厂 4×4 线描述符，新增样式 5，不复用 2×2 的 4。每轮绘制 480 或 404 个两行高的矩形，左右对称，统一刷新。EVF 不画对角线，实际负载、残影、DISP 和录像稳定性仍需真机验证，未处理 RAW-001 至 RAW-003。
+
+Clang 18.1.3，artifacts/locale/diagonal 下 full 为 DG1 全参数加 --grid-diagonal，101036 B，SHA-256 77ef63906b71dc3e4702c21af9084f951baca07d1218c32c96e99d410ae15e23。ui 使用 --grid --waveform --menu-locale --export-log --grid-diagonal，17776 B。另构建纯网格、原 2×2、带 2×2 的六行版、关闭新开关的 DG1 版，后者与基线逐字节一致。六行版仅构建，布局字 0x1188280c 在本机主镜像读数为 6，标签槽 249 待验证。tests/test_grid_diagonal.c 在 Linux 上用 clang -O2 -Iz62_extensions/sdk 分别指定 -DZ62_GRID_2X2=0 和 1，两次均通过。首次测试中模拟尺寸及时间变量与局部变量重名，改用 mock_size、mock_time 后检查通过。
+
+沿用 DG1 的 QEMU 组合验证流程与主镜像。仅对测试 RAM 预置已加载状态、配置标记和样式 5，14.5 秒调用原生网格开关 0x106ce181，15 秒调用模块，22 秒额外采集 0xc18509a4 起 24 字节为 page.bin。首次输出目录不可写，另建 artifacts/locale/diagcheck 后重跑。python3 tests/check_menu_locale_qemu.py artifacts/locale/diagcheck ../analysis/out/eg1850_mas_01700 验证五行布局、样式回调、内存恢复、576 条翻译和日志写卡通过。Z62DG002.LOG 为 grid_style=5。不能据此确认卡配置持久化或实际画面效果。
