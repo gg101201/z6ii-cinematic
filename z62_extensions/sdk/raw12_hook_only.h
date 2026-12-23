@@ -518,6 +518,9 @@ static void rv_mxic_remove(void)
 #endif
 
 #if Z62_RAW12_SINGLE_EXPORT || Z62_RAW12_VIDEO
+#if Z62_RAW12_VIDEO
+static z62_u32 raw12_export_direct_enabled=1u;
+#endif
 static z62_u32 raw12_export_write(int file,void *buffer,z62_u32 size)
 {
     z62_u32 offset=0;
@@ -566,7 +569,13 @@ static z62_u32 raw12_export_write(int file,void *buffer,z62_u32 size)
         }
 #endif
 #if Z62_RAW12_VIDEO_DIRECT_WRITE
+#if Z62_RAW12_VIDEO
+        z62_u32 result=raw12_export_direct_enabled
+            ? RH_CALL(0x104739c9,z62_u32,int,const void *,z62_u32,z62_u32 *)(file,request.buffer,count,&actual)
+            : RH_CALL(0x105c17e5,z62_u32,int,void *,z62_u32,z62_u32 *)(file,&request,count,&actual);
+#else
         z62_u32 result=RH_CALL(0x104739c9,z62_u32,int,const void *,z62_u32,z62_u32 *)(file,request.buffer,count,&actual);
+#endif
 #else
         z62_u32 result=RH_CALL(0x105c17e5,z62_u32,int,void *,z62_u32,z62_u32 *)(file,&request,count,&actual);
 #endif
