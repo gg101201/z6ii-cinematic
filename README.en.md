@@ -8,6 +8,15 @@ A native SD module loader and extension module for the **Nikon Z 6II running C f
 
 **Modifying firmware and running native modules can cause freezes, data loss, or failure to start. Back up your photos and memory card, and ensure the camera battery is charged before installation.**
 
+
+## Disclaimer
+
+This is an unofficial community project and is not affiliated with, authorized by, or endorsed by Nikon. Firmware modifications, the SD module loader, and native modules are provided "AS IS", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose, and non-infringement.
+
+By using this project you acknowledge and accept all risks, including but not limited to camera freezes, failure to start, lost settings or data, corrupted memory cards/photos/videos, voided warranty, and any direct or indirect damages. The authors and contributors are not liable for any loss arising from the use of or inability to use this project. Use it only with backed-up data, a test card, and a known recovery path; if you do not agree with these terms, do not install or use this project.
+
+This project is licensed under the MIT License; see [LICENSE](LICENSE) for the full license and limitation of liability.
+
 ## Feature list
 
 | Feature | Module contents | Guide |
