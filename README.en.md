@@ -15,7 +15,7 @@ This is an unofficial community project and is not affiliated with, authorized b
 
 By using this project you acknowledge and accept all risks, including but not limited to camera freezes, failure to start, lost settings or data, corrupted memory cards/photos/videos, voided warranty, and any direct or indirect damages. The authors and contributors are not liable for any loss arising from the use of or inability to use this project. Use it only with backed-up data, a test card, and a known recovery path; if you do not agree with these terms, do not install or use this project.
 
-This project is licensed under the MIT License; see [LICENSE](LICENSE) for the full license and limitation of liability.
+Original code and documentation in this project are licensed under the **PolyForm Noncommercial License 1.0.0**: noncommercial use only; commercial use, sale, or commercial distribution is prohibited. See [LICENSE](LICENSE) for the full license and limitation of liability. Donations or sponsorship do not grant commercial-use rights. Files ported from JKWTCN/z7ii-extensions retain their original MIT License (see `z62_extensions/host/LICENSE.z7ii-extensions` and file headers).
 
 ## Feature list
 
