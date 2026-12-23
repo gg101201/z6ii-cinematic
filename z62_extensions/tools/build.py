@@ -127,6 +127,8 @@ def main():
                         help='restrict write-bench output to a volume (default: latency/4K24 tries A then B, standard tries B then A)')
     parser.add_argument('--focus-probe', action='store_true',
                         help='enable focus diagnostics; implies --portrait')
+    parser.add_argument('--menu-locale', action='store_true',
+                        help='localize active extension menus (experimental Z6II C 1.70)')
     parser.add_argument('--grid', action='store_true',
                         help='rewrite the native framing-grid page into a style selector and draw the grid overlay')
     parser.add_argument('--grid-2x2', action='store_true',
@@ -424,6 +426,13 @@ def main():
         defines.append('Z62_BATTERY_PERCENT=1')
     if args.focal_length:
         defines.append('Z62_FOCAL_LENGTH=1')
+    if args.menu_locale:
+        setup_labels = module_config_enabled and (args.battery_percent or args.focal_length
+                                                   or args.raw12_video or args.raw_menu_test or args.waveform)
+        if not (args.grid or setup_labels):
+            parser.error('--menu-locale requires a supported menu (grid, battery, focal, RAW or waveform)')
+        defines.append('Z62_WITH_MENU_LOCALE=1')
+        configuration['menu_locale'] = True
     image, report = build_native(source, defines)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(image)

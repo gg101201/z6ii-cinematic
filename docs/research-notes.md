@@ -2541,3 +2541,15 @@ python3 z62_extensions/tools/build_package.py \
 **模拟读数。** 仅在 artifacts/focal-sim 的单项源码副本中，以类型 1、照片 350 和视频 245 替代两次镜头查询。首次脚本因编译优化移除 sampled_focal 符号而停止，去掉对应采样后重跑，见 ../qemu-expeed/out/focal3。控件对象 0xc1fc45fc，18 秒值 350、可见，DISP 后 22 秒隐藏，26/29/32 秒值 245、可见。停录后 36 秒值仍为 245，控制块前两字节 01 00，处于隐藏状态。尚不能区分原厂刷新中途、页面掩码和持续隐藏，需实机检查停录恢复和闪动。此处只检验内存状态，未核对屏幕像素，未将模拟输入编入交付件。
 
 **真机反馈。** 用户确认 Z6II 焦距显示真机测试通过。未提供测试文件哈希或逐场景记录，尚不能单独确认停录恢复、EVF、转接环、电动变焦及与新版网格组合的表现。
+
+<a id="locale-c170"></a>
+
+### Z6II C 1.70 统一菜单本地化
+
+基线 d3e816f，主镜像 eg1850_mas_01700 SHA-256 为 bb83613121f843d65101da936d942acdc513d86dbd3abc26259d0d870d03f5d4。[构建与复测](menu-localization.md)。原有 portrait 菜单路径未启用，旧 menu_locale.h 的三组指针不能用于本机。参考 MIT 项目 JKWTCN/z7ii-extensions 的 feature_labels.c 偏移扩展方式，保留原文及末偏移，从 0x9e5 分配新 ID。仅用模块 BSS 和三段紧凑 UTF-16 文本，不调用堆分配。
+
+直接证据来自 0x10637c44 附近的初始化常量、固件静态表和模拟器快照。C 1.70 文本、样式、索引、属性地址依次为 0x116c1ffc、0x11081940、0x116c1f6c、0x116c208c。字体、大小、组、类别地址依次为 0x10c10bbc、0x10c10c1c、0x1094c048、0x1094c090。安装前检查原厂表指针。语言 8/9 使用简繁中文，其他槽共享英文。
+
+Clang 18.1.3，运行 tests/check_menu_locale.py 加全功能模块路径。六个子集及全功能版均通过三语文本检查。全功能参数沿用工作区 EI-test/flags.json 的 20_full，增加 --menu-locale 后 96156 B，BSS 795344 B，SHA-256 为 777403891693f47150416fa4489bf66ad417362de12e5425c46d6460b4aae4bd。关闭时 91516 B，BSS 329104 B，与原 20_full 哈希一致。此分支未引入独立的 EI 启动修复，未更新 release。
+
+首次网格单项 QEMU 运行未得到快照，具体原因未确认。组合复测仅在 RAM 中预置配置已加载，排除卡读写。qemu-expeed 虚拟 14 s 装入，15 s 调用返回，22 s 采样。artifacts/locale/combo 原始模块 SHA-256 为 d3f4486d2c3c4dcd5dec343aafb1685c72fbeb1589fc8ed516534b4584deee55。tests/check_menu_locale_qemu.py 核对 36 组原厂偏移和属性、原厂样式、180 个译文、补充字形映射及轮廓范围、网格/电量/焦距行和开关通过。未证明真机字形渲染、语言切换、持久化、启动稳定性或 RAW 及波形菜单运行效果。

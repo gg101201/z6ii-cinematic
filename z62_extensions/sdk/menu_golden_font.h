@@ -23,6 +23,27 @@ enum { Z62_PLAYBACK_GLYPHS=0, Z62_PLAYBACK_FONT_BYTES=0, Z62_PLAYBACK_STYLES=0 }
 enum {
     Z62_GOLDEN_FACE=24, Z62_GOLDEN_STYLE=18,
     Z62_PLAYBACK_TITLE_STYLE=Z62_GOLDEN_STYLE+1, Z62_PLAYBACK_ROW_STYLE=Z62_GOLDEN_STYLE+2,
+#if Z62_WITH_MENU_LOCALE
+    Z62_GOLDEN_HEADER=0x40,
+    Z62_GOLDEN_GLYPHS=2 /* .notdef, 分 */
+#ifdef Z62_BATTERY_PERCENT
+        +8
+#endif
+#if Z62_WITH_GRID
+        +4
+#endif
+        ,
+    Z62_GOLDEN_INDEX=Z62_GOLDEN_HEADER+8+Z62_GOLDEN_GLYPHS*6,
+    Z62_GOLDEN_OUTLINES=Z62_GOLDEN_INDEX+10+(Z62_GOLDEN_GLYPHS+1)*2,
+    Z62_GOLDEN_FONT_BYTES=Z62_GOLDEN_OUTLINES+207+252
+#ifdef Z62_BATTERY_PERCENT
+        +sizeof(battery_u663e)+sizeof(battery_u6bd4)+sizeof(battery_u7535)+sizeof(battery_u767e)
+        +sizeof(battery_u793a)+sizeof(battery_u91cf)+sizeof(battery_u96fb)+sizeof(battery_u986f)
+#endif
+#if Z62_WITH_GRID
+        +277+303+349+312
+#endif
+#else
     Z62_GOLDEN_GLYPHS=31+Z62_SOUND_GLYPHS+Z62_PLAYBACK_GLYPHS, Z62_GOLDEN_HEADER=0x40,
     Z62_GOLDEN_INDEX=Z62_GOLDEN_HEADER+8+Z62_GOLDEN_GLYPHS*6,
     Z62_GOLDEN_OUTLINES=Z62_GOLDEN_INDEX+10+(Z62_GOLDEN_GLYPHS+1)*2,
@@ -31,6 +52,7 @@ enum {
         sizeof(battery_u793a)+sizeof(battery_u91cf)+sizeof(battery_u96fb)+sizeof(battery_u986f)+
         2922+sizeof(region_u570b)+sizeof(region_u7f8e)+sizeof(region_u9646)+sizeof(region_u9678)+
         Z62_SOUND_FONT_BYTES+Z62_PLAYBACK_FONT_BYTES
+#endif
 };
 #define Z62_MENU_FONT_ROOTS ((volatile z62_u32 *)0xc1d60b58u)
 #define Z62_MENU_STYLE_CLASSES (*(volatile z62_u32 *)0xc1d60b7cu)
@@ -61,7 +83,7 @@ static inline void z62_font_write16(unsigned char *at,z62_u32 value)
 static inline int z62_golden_font_ready(void)
 {
     const volatile z62_u32 *roots=Z62_MENU_FONT_ROOTS;
-    return roots[0]==0x10c0bd80u && roots[1]==0x10c10c1cu && roots[2]==0x10947290u &&
+    return roots[0]==0x10c10bbcu && roots[1]==0x10c10c1cu && roots[2]==0x1094c048u &&
            Z62_MENU_STYLE_CLASSES==0x1094c090u;
 }
 
@@ -69,9 +91,9 @@ static inline void z62_golden_font_prepare(struct z62_golden_font *font,
                                           void *(*copy)(void *,const void *,z62_u32),
                                           z62_u32 style)
 {
-    const unsigned char *const *faces=(const unsigned char *const *)0x10c0bd80u;
+    const unsigned char *const *faces=(const unsigned char *const *)0x10c10bbcu;
     const z62_u32 *sizes=(const z62_u32 *)0x10c10c1cu;
-    const unsigned char *const *groups=(const unsigned char *const *)0x10947290u;
+    const unsigned char *const *groups=(const unsigned char *const *)0x1094c048u;
     const unsigned char *classes=(const unsigned char *)0x1094c090u;
     copy(font->faces,faces,Z62_GOLDEN_FACE*sizeof(*faces));
     copy(font->sizes,sizes,Z62_GOLDEN_FACE*sizeof(*sizes));
@@ -97,6 +119,7 @@ static inline void z62_golden_font_prepare(struct z62_golden_font *font,
     font->faces[Z62_GOLDEN_FACE]=font->font;
     font->sizes[Z62_GOLDEN_FACE]=sizeof(font->font);
 
+#if !Z62_WITH_MENU_LOCALE
     /* Only the missing two characters are converted from a local TrueType
      * face; regenerate with tools/make_horizon_glyphs.py. */
     static const unsigned char instrument_simplified[]={ /* 仪 */
@@ -152,12 +175,39 @@ static inline void z62_golden_font_prepare(struct z62_golden_font *font,
         0x98,0xff,0x66,0x00,
     };
 
+#endif
     /* Copy the encoded outlines from the stock faces that actually draw them.
      * A glyph listed in a fallback map may have no outline in that face. */
     static const struct {
         unsigned short character,bytes;
         z62_u32 address;
     } glyphs[Z62_GOLDEN_GLYPHS]={
+#if Z62_WITH_MENU_LOCALE
+        {0x0000,207,0x109e7e1eu+0x10a52u}, /* .notdef */
+        {0x5206,252,0x109e7e1eu+0x1ee35u}, /* 分 */
+#if Z62_WITH_GRID
+        {0x5272,277,0x10b6b2e9u+0x188d2u}, /* 割 */
+#endif
+#ifdef Z62_BATTERY_PERCENT
+        {0x663e,sizeof(battery_u663e),(z62_u32)battery_u663e}, /* 显 */
+        {0x6bd4,sizeof(battery_u6bd4),(z62_u32)battery_u6bd4}, /* 比 */
+        {0x7535,sizeof(battery_u7535),(z62_u32)battery_u7535}, /* 电 */
+        {0x767e,sizeof(battery_u767e),(z62_u32)battery_u767e}, /* 百 */
+        {0x793a,sizeof(battery_u793a),(z62_u32)battery_u793a}, /* 示 */
+        {0x91cf,sizeof(battery_u91cf),(z62_u32)battery_u91cf}, /* 量 */
+#endif
+#if Z62_WITH_GRID
+        {0x91d1,303,0x10977a68u+0x26691u}, /* 金 */
+#endif
+#ifdef Z62_BATTERY_PERCENT
+        {0x96fb,sizeof(battery_u96fb),(z62_u32)battery_u96fb}, /* 電 */
+        {0x986f,sizeof(battery_u986f),(z62_u32)battery_u986f}, /* 顯 */
+#endif
+#if Z62_WITH_GRID
+        {0x9ec3,349,0x10977a68u+0x3ef35u}, /* 黃 */
+        {0x9ec4,312,0x109e7e1eu+0x2444au}  /* 黄 */
+#endif
+#else
         {0x0000,207,0x109e7e1eu+0x10a52u}, /* .notdef */
         {0x4e2d,122,0x109e7e1eu+0x481a6u}, /* 中 */
         {0x4eea,sizeof(instrument_simplified),(z62_u32)instrument_simplified}, /* 仪 */
@@ -231,6 +281,7 @@ static inline void z62_golden_font_prepare(struct z62_golden_font *font,
         {0x986f,sizeof(battery_u986f),(z62_u32)battery_u986f}, /* 顯 */
         {0x9ec3,349,0x10977a68u+0x3ef35u}, /* 黃 */
         {0x9ec4,312,0x109e7e1eu+0x2444au}  /* 黄 */
+#endif
     };
     unsigned char *data=font->font;
     copy(data,(const void *)0x109e7e1eu,Z62_GOLDEN_HEADER);

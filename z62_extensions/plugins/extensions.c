@@ -85,6 +85,9 @@ static void portrait_popup_export_step(void);
 #if Z62_WITH_RAW12_HOOK_ONLY
 #include "raw12_hook_only.h"
 #endif
+#if Z62_WITH_MENU_LOCALE
+#include "feature_labels.h"
+#endif
 #include "module_config.h"
 #if Z62_MENU_SDK_TEST
 #include "menu_sdk_test.c"
@@ -127,11 +130,15 @@ z62_u32 z62_main(const struct z62_api *api)
         return result;
     }
 #endif
+#if Z62_WITH_MENU_LOCALE
+    z62_labels_install();
+#endif
 #if Z62_WITH_GRID
-    /* Z62_PORTRAIT_NO_MENU compiles out the portrait-menu locale path, so
-     * golden_text stays 0 and the golden-ratio row keeps its dynamic ASCII
-     * label ("Golden ratio") -- the original port's non-localized fallback. */
+#if Z62_WITH_MENU_LOCALE
+    grid_install(z62_labels_ready ? Z62_LABEL_GOLDEN : 0);
+#else
     grid_install(0);
+#endif
 #endif
 #if Z62_WITH_WAVEFORM
 #if Z62_WITH_PORTRAIT && !Z62_PORTRAIT_NO_HOOKS && !Z62_PORTRAIT_LIVE_HOOK && (Z62_PORTRAIT_LIVE_PROBE_HOOK || Z62_PORTRAIT_LIVE_INVALIDATE_PROBE_HOOK)
