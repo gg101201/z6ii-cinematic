@@ -1016,7 +1016,13 @@ static int rv_open_unique(void)
             int file=RH_CALL(0x105c1897,int,const char *,z62_u32)(path,0);
             rv_diag_open_ticks+=RH_WORD(RV_TICK)-t0;
             ++rv_diag_open_calls;
-            if(file>=0) { rv_open_volume=volume; rv_file_index=n%1000u; rv_file_seq=n+1; return file; }
+            if(file>=0) {
+                rv_open_volume=volume;
+                raw12_export_direct_enabled=volume==0u;
+                rv_file_index=n%1000u;
+                rv_file_seq=n+1;
+                return file;
+            }
             if(!volume) rv_open_a_fail|=1u;
         }
     }
@@ -1498,7 +1504,10 @@ static void rv_start_diag_write(z62_u32 reason)
             if(raw12_export_exists(path)) { ++occupied; continue; }
             int file=RH_CALL(0x105c1897,int,const char *,z62_u32)(path,0);
             if(file<0) continue;
+            z62_u32 previous_direct=raw12_export_direct_enabled;
+            raw12_export_direct_enabled=volume==0u;
             z62_u32 result=raw12_export_write(file,data,sizeof(data));
+            raw12_export_direct_enabled=previous_direct;
             RH_CALL(0x105c1749,z62_u32,int)(file);
             if(!result) return;
         }
@@ -1621,6 +1630,7 @@ static void rv_write_bench_run(void)
 static void rv_source_trace_write(void)
 {
     if(!rv_source_trace) return;
+    raw12_export_direct_enabled=rv_open_volume==0u;
     char path[16]={'A',':','\\','Z','6','2','V','0','0','0','.','R','S','T',0,0};
     path[0]=rv_open_volume ? 'B' : 'A';
     path[7]=(char)('0'+rv_file_index/100u);
